@@ -14,6 +14,7 @@ use Paymenku\Resources\Fees;
 use Paymenku\Resources\PaymentChannels;
 use Paymenku\Resources\PaymentInstructions;
 use Paymenku\Resources\PaymentLinks;
+use Paymenku\Resources\QrisPay;
 use Paymenku\Resources\Transactions;
 use Paymenku\Resources\Wallet;
 
@@ -28,7 +29,7 @@ use Paymenku\Resources\Wallet;
 final class Client
 {
     public const DEFAULT_BASE_URL = 'https://paymenku.com/api/v1';
-    public const VERSION = '0.1.0';
+    public const VERSION = '0.2.0';
 
     public readonly Transactions $transactions;
     public readonly PaymentChannels $paymentChannels;
@@ -36,6 +37,7 @@ final class Client
     public readonly PaymentInstructions $paymentInstructions;
     public readonly PaymentLinks $paymentLinks;
     public readonly Wallet $wallet;
+    public readonly QrisPay $qrisPay;
 
     private readonly string $baseUrl;
     private readonly int $timeoutSeconds;
@@ -69,6 +71,7 @@ final class Client
         $this->paymentInstructions = new PaymentInstructions($this);
         $this->paymentLinks = new PaymentLinks($this);
         $this->wallet = new Wallet($this);
+        $this->qrisPay = new QrisPay($this);
     }
 
     /**

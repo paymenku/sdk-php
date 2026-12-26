@@ -239,6 +239,34 @@ final class ClientTest extends TestCase
         self::assertSame(2, $this->client->wallet->pendingBalance()['clearing_days']);
     }
 
+    public function testQrisPayMengirimIdempotencyDanMengembalikanStatus(): void
+    {
+        $this->transport->queue(
+            $this->json(202, [
+                'success' => true,
+                'data' => ['id' => 'c06cd948', 'status' => 'processing', 'fee' => '12.00', 'total' => '1171.00'],
+            ]),
+            $this->json(200, [
+                'success' => true,
+                'data' => ['id' => 'c06cd948', 'status' => 'paid', 'receipt_url' => 'https://example.com/r'],
+            ]),
+        );
+
+        $created = $this->client->qrisPay->pay(
+            ['qr_string' => '000201...', 'reference' => 'INV-1'],
+            ['idempotencyKey' => 'inv-1'],
+        );
+        self::assertSame('processing', $created['status']);
+
+        self::assertSame('paid', $this->client->qrisPay->get('c06cd948')['status']);
+
+        $requests = $this->transport->requests;
+        self::assertSame('POST', $requests[0]['method']);
+        self::assertStringEndsWith('/qris/pay', $requests[0]['url']);
+        self::assertSame('inv-1', $requests[0]['headers']['Idempotency-Key'] ?? null);
+        self::assertStringEndsWith('/qris/pay/c06cd948', $requests[1]['url']);
+    }
+
     public function testWebhookMemverifikasiTandaTangan(): void
     {
         $raw = json_encode(['event' => 'payment.status_updated', 'status' => 'paid'], JSON_THROW_ON_ERROR);
