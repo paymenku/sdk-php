@@ -39,6 +39,17 @@ final class QrisPay
     }
 
     /**
+     * Baca QR tanpa membayar: nama/lokasi merchant, tipe QR, nominal, fee, total.
+     *
+     * @param array{qr_string: string, amount?: int|float} $input
+     * @return array<string, mixed>
+     */
+    public function query(array $input): array
+    {
+        return $this->client->request('POST', '/qris/pay/query', ['body' => $input])['data'];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function get(string $id): array

@@ -29,7 +29,7 @@ use Paymenku\Resources\Wallet;
 final class Client
 {
     public const DEFAULT_BASE_URL = 'https://paymenku.com/api/v1';
-    public const VERSION = '0.2.0';
+    public const VERSION = '0.3.0';
 
     public readonly Transactions $transactions;
     public readonly PaymentChannels $paymentChannels;

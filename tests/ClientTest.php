@@ -242,6 +242,10 @@ final class ClientTest extends TestCase
     public function testQrisPayMengirimIdempotencyDanMengembalikanStatus(): void
     {
         $this->transport->queue(
+            $this->json(200, [
+                'success' => true,
+                'data' => ['merchant_name' => 'Merchant QR', 'qr_type' => 'dynamic', 'amount' => '1159.00', 'fee' => '12.00', 'total' => '1171.00'],
+            ]),
             $this->json(202, [
                 'success' => true,
                 'data' => ['id' => 'c06cd948', 'status' => 'processing', 'fee' => '12.00', 'total' => '1171.00'],
@@ -251,6 +255,10 @@ final class ClientTest extends TestCase
                 'data' => ['id' => 'c06cd948', 'status' => 'paid', 'receipt_url' => 'https://example.com/r'],
             ]),
         );
+
+        $preview = $this->client->qrisPay->query(['qr_string' => '000201...']);
+        self::assertSame('dynamic', $preview['qr_type']);
+        self::assertSame('1159.00', $preview['amount']);
 
         $created = $this->client->qrisPay->pay(
             ['qr_string' => '000201...', 'reference' => 'INV-1'],
@@ -262,9 +270,11 @@ final class ClientTest extends TestCase
 
         $requests = $this->transport->requests;
         self::assertSame('POST', $requests[0]['method']);
-        self::assertStringEndsWith('/qris/pay', $requests[0]['url']);
-        self::assertSame('inv-1', $requests[0]['headers']['Idempotency-Key'] ?? null);
-        self::assertStringEndsWith('/qris/pay/c06cd948', $requests[1]['url']);
+        self::assertStringEndsWith('/qris/pay/query', $requests[0]['url']);
+        self::assertSame('POST', $requests[1]['method']);
+        self::assertStringEndsWith('/qris/pay', $requests[1]['url']);
+        self::assertSame('inv-1', $requests[1]['headers']['Idempotency-Key'] ?? null);
+        self::assertStringEndsWith('/qris/pay/c06cd948', $requests[2]['url']);
     }
 
     public function testWebhookMemverifikasiTandaTangan(): void

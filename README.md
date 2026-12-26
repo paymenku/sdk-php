@@ -104,6 +104,9 @@ Membayar QRIS milik merchant lain memakai saldo tersedia. Hanya untuk kunci
 live (`sk_live_`).
 
 ```php
+// Baca dulu tanpa membayar: detail merchant, nominal, fee, total.
+$preview = $client->qrisPay->query(['qr_string' => '000201...']);
+
 $order = $client->qrisPay->pay([
     'qr_string' => '000201...',
     'reference' => 'INV-1',
