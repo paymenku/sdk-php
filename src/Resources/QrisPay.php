@@ -18,15 +18,21 @@ final class QrisPay
     }
 
     /**
-     * Buat pembayaran QRIS. Kembalian berstatus `processing` — status final
-     * dikirim lewat callback atau dibaca dengan get().
+     * Baca QR tanpa membayar: detail merchant, nominal, fee, total, dan `id`
+     * yang dipakai untuk pay(). `id` berlaku 15 menit dan sekali pakai.
      *
-     * @param array{
-     *   qr_string: string,
-     *   amount?: int|float,
-     *   reference?: string,
-     *   callback_url?: string
-     * } $input
+     * @param array{qr_string: string, amount?: int|float} $input
+     * @return array<string, mixed>
+     */
+    public function query(array $input): array
+    {
+        return $this->client->request('POST', '/qris/query', ['body' => $input])['data'];
+    }
+
+    /**
+     * Bayar QRIS memakai `id` dari query().
+     *
+     * @param array{id: string, reference?: string, callback_url?: string} $input
      * @param array{idempotencyKey?: string} $options
      * @return array<string, mixed>
      */
@@ -36,17 +42,6 @@ final class QrisPay
             'body' => $input,
             'idempotencyKey' => $options['idempotencyKey'] ?? null,
         ])['data'];
-    }
-
-    /**
-     * Baca QR tanpa membayar: nama/lokasi merchant, tipe QR, nominal, fee, total.
-     *
-     * @param array{qr_string: string, amount?: int|float} $input
-     * @return array<string, mixed>
-     */
-    public function query(array $input): array
-    {
-        return $this->client->request('POST', '/qris/pay/query', ['body' => $input])['data'];
     }
 
     /**

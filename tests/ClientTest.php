@@ -244,7 +244,7 @@ final class ClientTest extends TestCase
         $this->transport->queue(
             $this->json(200, [
                 'success' => true,
-                'data' => ['merchant_name' => 'Merchant QR', 'qr_type' => 'dynamic', 'amount' => '1159.00', 'fee' => '12.00', 'total' => '1171.00'],
+                'data' => ['id' => 'q-1', 'merchant_name' => 'Merchant QR', 'qr_type' => 'dynamic', 'amount' => '1159.00', 'fee' => '12.00', 'total' => '1171.00'],
             ]),
             $this->json(202, [
                 'success' => true,
@@ -258,10 +258,10 @@ final class ClientTest extends TestCase
 
         $preview = $this->client->qrisPay->query(['qr_string' => '000201...']);
         self::assertSame('dynamic', $preview['qr_type']);
-        self::assertSame('1159.00', $preview['amount']);
+        self::assertSame('q-1', $preview['id']);
 
         $created = $this->client->qrisPay->pay(
-            ['qr_string' => '000201...', 'reference' => 'INV-1'],
+            ['id' => $preview['id'], 'reference' => 'INV-1'],
             ['idempotencyKey' => 'inv-1'],
         );
         self::assertSame('processing', $created['status']);
@@ -270,7 +270,7 @@ final class ClientTest extends TestCase
 
         $requests = $this->transport->requests;
         self::assertSame('POST', $requests[0]['method']);
-        self::assertStringEndsWith('/qris/pay/query', $requests[0]['url']);
+        self::assertStringEndsWith('/qris/query', $requests[0]['url']);
         self::assertSame('POST', $requests[1]['method']);
         self::assertStringEndsWith('/qris/pay', $requests[1]['url']);
         self::assertSame('inv-1', $requests[1]['headers']['Idempotency-Key'] ?? null);
